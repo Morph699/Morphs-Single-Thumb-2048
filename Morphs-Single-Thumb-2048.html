@@ -1,0 +1,1382 @@
+<!-- [BLOCK 1 OF 1 — morphs2048.html] -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Morphs 2048 — Single-Thumb Puzzle</title>
+  <style>
+    :root {
+      --bg: #090A0F;
+      --card: #12151D;
+      --card-alt: #161B26;
+      --accent: #38BDF8;
+      --accent-soft: rgba(56, 189, 248, 0.16);
+      --border: #263044;
+      --txt: #F8FAFC;
+      --txt-muted: #94A3B8;
+      --badge: #192030;
+      --board-bg: #1E2534;
+      --tile-empty: #121722;
+      --pad-bg: radial-gradient(circle at 50% 58%, #1C2333 0%, #10141E 100%);
+      --pad-border: #2F3C57;
+      --btn-bg: #192030;
+      --btn-hover: #232D42;
+      --danger: #EF4444;
+      --success: #10B981;
+      --gold: #F59E0B;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    body.theme-slate {
+      --bg: #F8FAFC;
+      --card: #FFFFFF;
+      --card-alt: #F1F5F9;
+      --accent: #0284C7;
+      --accent-soft: rgba(2, 132, 199, 0.12);
+      --border: #CBD5E1;
+      --txt: #0F172A;
+      --txt-muted: #475569;
+      --badge: #E2E8F0;
+      --board-bg: #BBADA0;
+      --tile-empty: rgba(238, 228, 218, 0.48);
+      --pad-bg: radial-gradient(circle at 50% 58%, #FFFFFF 0%, #E2E8F0 100%);
+      --pad-border: #94A3B8;
+      --btn-bg: #E2E8F0;
+      --btn-hover: #CBD5E1;
+      --danger: #DC2626;
+      --success: #059669;
+      --gold: #D97706;
+      --shadow: 0 6px 18px rgba(15, 23, 42, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background-color: var(--bg);
+      color: var(--txt);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.4;
+      touch-action: manipulation;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* DEADZONE NOTCH BUFFER */
+    .deadzone-bar {
+      display: none;
+      height: 48px;
+      width: 100%;
+      flex-shrink: 0;
+      background: repeating-linear-gradient(
+        -45deg,
+        rgba(245, 158, 11, 0.16),
+        rgba(245, 158, 11, 0.16) 10px,
+        rgba(15, 23, 42, 0.25) 10px,
+        rgba(15, 23, 42, 0.25) 20px
+      );
+      border-bottom: 1px solid var(--border);
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      color: var(--txt-muted);
+      text-transform: uppercase;
+    }
+
+    body.deadzone-active .deadzone-bar {
+      display: flex;
+    }
+
+    /* MORPHS HEADER BAR */
+    .app-header {
+      margin: 8px 10px 4px 10px;
+      padding: 8px 10px;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      box-shadow: var(--shadow);
+      flex-shrink: 0;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .dragon-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--badge);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+      box-shadow: 0 0 10px var(--accent-soft);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--accent);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--txt-muted);
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-best-pill {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: var(--badge);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px 9px;
+      flex-shrink: 0;
+      min-width: 58px;
+    }
+
+    .header-best-label {
+      font-size: 8px;
+      font-weight: 800;
+      color: var(--gold);
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      line-height: 1.1;
+    }
+
+    .header-best-val {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--txt);
+      line-height: 1.2;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--badge);
+      border: 1px solid var(--border);
+      color: var(--txt);
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.1s ease, border-color 0.15s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.93);
+      border-color: var(--accent);
+    }
+
+    /* VIEW ZONE: SCORE STRIP + 4x4 GRID */
+    .view-zone {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 14px;
+      min-height: 0;
+    }
+
+    .score-strip {
+      width: 100%;
+      max-width: 332px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .score-box {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: var(--shadow);
+    }
+
+    .score-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--txt-muted);
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }
+
+    .score-value {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--txt);
+    }
+
+    .score-box.best-box .score-label {
+      color: var(--gold);
+    }
+
+    .grid {
+      width: min(76vw, 316px);
+      height: min(76vw, 316px);
+      background: var(--board-bg);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 9px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(4, 1fr);
+      gap: 9px;
+      box-shadow: var(--shadow);
+      touch-action: none;
+    }
+
+    .tile {
+      background: var(--tile-empty);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--txt);
+      transition: transform 0.08s ease;
+    }
+
+    /* DARK THEME TILE PALETTE */
+    .t-2    { background: #2A3244; color: #E2E8F0; }
+    .t-4    { background: #364158; color: #F8FAFC; }
+    .t-8    { background: #EA8C55; color: #FFFFFF; }
+    .t-16   { background: #E9724C; color: #FFFFFF; }
+    .t-32   { background: #DC493A; color: #FFFFFF; }
+    .t-64   { background: #C81D25; color: #FFFFFF; }
+    .t-128  { background: #EAB308; color: #0F172A; font-size: 19px; }
+    .t-256  { background: #F59E0B; color: #0F172A; font-size: 19px; }
+    .t-512  { background: #10B981; color: #FFFFFF; font-size: 19px; }
+    .t-1024 { background: #0284C7; color: #FFFFFF; font-size: 16px; }
+    .t-2048 { background: #7C3AED; color: #FFFFFF; font-size: 16px; box-shadow: 0 0 14px rgba(124, 58, 237, 0.55); }
+    .t-super { background: #EC4899; color: #FFFFFF; font-size: 14px; }
+
+    /* LIGHT THEME TILE OVERRIDES */
+    body.theme-slate .t-2    { background: #EEE4DA; color: #776E65; }
+    body.theme-slate .t-4    { background: #EDE0C8; color: #776E65; }
+    body.theme-slate .t-8    { background: #F2B179; color: #F9F6F2; }
+    body.theme-slate .t-16   { background: #F59563; color: #F9F6F2; }
+    body.theme-slate .t-32   { background: #F67C5F; color: #F9F6F2; }
+    body.theme-slate .t-64   { background: #F65E3B; color: #F9F6F2; }
+    body.theme-slate .t-128  { background: #EDCF72; color: #F9F6F2; }
+    body.theme-slate .t-256  { background: #EDCC61; color: #F9F6F2; }
+    body.theme-slate .t-512  { background: #EDC850; color: #F9F6F2; }
+    body.theme-slate .t-1024 { background: #0284C7; color: #FFFFFF; }
+    body.theme-slate .t-2048 { background: #7C3AED; color: #FFFFFF; }
+
+    /* BOTTOM THUMB ZONE */
+    .thumb-zone-container {
+      height: 238px;
+      background: var(--card);
+      border-top: 1.5px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    .controls-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 16px 4px 16px;
+    }
+
+    .pill-btn {
+      background: var(--btn-bg);
+      color: var(--txt);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .pill-btn:active {
+      background: var(--btn-hover);
+      border-color: var(--accent);
+    }
+
+    .pad-area {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      padding: 4px 18px 12px 18px;
+      position: relative;
+    }
+
+    .thumb-zone-container.right-hand .pad-area {
+      justify-content: flex-end;
+    }
+
+    .thumb-zone-container.left-hand .pad-area {
+      justify-content: flex-start;
+    }
+
+    .touch-pad {
+      width: 162px;
+      height: 176px;
+      border-radius: 56px;
+      background: var(--pad-bg);
+      border: 2.5px solid var(--pad-border);
+      box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.28), var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      touch-action: none;
+    }
+
+    .touch-pad-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--txt-muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      text-align: center;
+      pointer-events: none;
+      line-height: 1.3;
+    }
+
+    .pad-arrow {
+      position: absolute;
+      font-size: 11px;
+      color: var(--txt-muted);
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
+    .pad-arrow.up    { top: 10px; left: 50%; transform: translateX(-50%); }
+    .pad-arrow.down  { bottom: 10px; left: 50%; transform: translateX(-50%); }
+    .pad-arrow.left  { left: 12px; top: 50%; transform: translateY(-50%); }
+    .pad-arrow.right { right: 12px; top: 50%; transform: translateY(-50%); }
+
+    .touch-indicator {
+      position: absolute;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      border: 2px solid var(--accent);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      display: none;
+    }
+
+    /* MODALS */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 15, 0.78);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 380px;
+      max-height: 84vh;
+      overflow-y: auto;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      color: var(--txt);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .modal-close {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--badge);
+      border: 1px solid var(--border);
+      color: var(--txt);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .setting-row:last-child {
+      border-bottom: none;
+    }
+
+    .setting-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .setting-name {
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .setting-desc {
+      font-size: 12px;
+      color: var(--txt-muted);
+    }
+
+    .seg-group {
+      display: flex;
+      gap: 6px;
+    }
+
+    .seg-btn {
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: var(--badge);
+      border: 1px solid var(--border);
+      color: var(--txt);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+    }
+
+    body:not(.theme-slate) .seg-btn.active {
+      color: #0F172A;
+    }
+
+    .action-btn {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--badge);
+      border: 1px solid var(--border);
+      color: var(--txt);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+      text-align: center;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .action-btn.primary {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+    }
+
+    body:not(.theme-slate) .action-btn.primary {
+      color: #0F172A;
+    }
+
+    .action-btn.danger {
+      color: var(--danger);
+      border-color: rgba(239, 68, 68, 0.45);
+    }
+
+    .guide-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .guide-item {
+      background: var(--card-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+    }
+
+    .guide-item strong {
+      color: var(--accent);
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .about-bio {
+      background: var(--card-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+
+    .tip-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .tip-btn {
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 800;
+      text-align: center;
+      text-decoration: none;
+      color: #FFFFFF;
+      display: block;
+    }
+
+    .tip-paypal { background: #0070BA; }
+    .tip-kofi   { background: #FF5E5B; }
+
+    .contact-box {
+      font-size: 13px;
+      color: var(--txt-muted);
+      text-align: center;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .contact-link {
+      color: var(--accent);
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .modal-btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    /* TOAST PILL */
+    #morphsToastPill {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translate(-50%, -24px);
+      background: #1E293B;
+      color: #F8FAFC;
+      border: 1px solid #334155;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 2000;
+      white-space: nowrap;
+      max-width: 90vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    body.theme-slate #morphsToastPill {
+      background: #0F172A;
+      color: #F8FAFC;
+      border-color: #1E293B;
+    }
+
+    #morphsToastPill.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="deadzone-bar">Notch Safety Buffer Active</div>
+
+  <!-- HEADER BAR -->
+  <header class="app-header">
+    <div class="brand-group">
+      <div class="dragon-badge" aria-hidden="true">&#128009;</div>
+      <div class="brand-text">
+        <div class="brand-title">Morphs 2048</div>
+        <div class="brand-sub">Single-Thumb Puzzle</div>
+      </div>
+    </div>
+
+    <div class="header-best-pill" title="All-Time High Score">
+      <span class="header-best-label">Best</span>
+      <span class="header-best-val" id="headerBestValue">0</span>
+    </div>
+
+    <div class="header-actions">
+      <button class="icon-btn" id="btnGuide" aria-label="How to Play" title="How to Play">&#128214;</button>
+      <button class="icon-btn" id="btnSettings" aria-label="Settings" title="Settings">&#9881;&#65039;</button>
+      <button class="icon-btn" id="btnAbout" aria-label="About Morphs Creations" title="About">&#128009;</button>
+    </div>
+  </header>
+
+  <!-- VIEW ZONE -->
+  <main class="view-zone">
+    <div class="score-strip">
+      <div class="score-box">
+        <span class="score-label">Score</span>
+        <span class="score-value" id="scoreValue">0</span>
+      </div>
+      <div class="score-box best-box">
+        <span class="score-label">Best</span>
+        <span class="score-value" id="bestValue">0</span>
+      </div>
+    </div>
+    <div class="grid" id="grid" aria-label="2048 Game Board"></div>
+  </main>
+
+  <!-- THUMB CONTROL ZONE -->
+  <section class="thumb-zone-container right-hand" id="thumbZone">
+    <div class="controls-bar">
+      <button class="pill-btn" id="handToggle">&#9995; Hand: Right</button>
+      <button class="pill-btn" id="newGameBtn">Restart</button>
+    </div>
+    <div class="pad-area">
+      <div class="touch-pad" id="touchPad">
+        <span class="pad-arrow up">&#9650;</span>
+        <span class="pad-arrow down">&#9660;</span>
+        <span class="pad-arrow left">&#9664;</span>
+        <span class="pad-arrow right">&#9654;</span>
+        <span class="touch-pad-label">Flick<br/>Pad</span>
+        <div class="touch-indicator" id="indicator"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GUIDE MODAL -->
+  <div class="modal-backdrop" id="modalGuide" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span class="modal-title">&#128214; How to Play 2048</span>
+        <button class="modal-close" data-close="modalGuide">&times;</button>
+      </div>
+      <ul class="guide-list">
+        <li class="guide-item">
+          <strong>1. Merge Matching Tiles</strong>
+          Flick in any direction to slide all tiles. When two tiles with the same number collide, they merge into one (2 + 2 = 4, 4 + 4 = 8, up to 2048 and beyond).
+        </li>
+        <li class="guide-item">
+          <strong>2. Single-Thumb Flick Pad</strong>
+          Rest your thumb on the bottom Flick Pad and make quick micro-flicks Up, Down, Left, or Right. Your thumb stays clear of the board so numbers are never blocked.
+        </li>
+        <li class="guide-item">
+          <strong>3. Left &amp; Right Hand Modes</strong>
+          Tap the Hand button below the grid to anchor the Flick Pad to your preferred bottom corner.
+        </li>
+        <li class="guide-item">
+          <strong>4. Pro Strategy Tip</strong>
+          Pick one corner for your highest tile and keep it anchored there while building descending chains along the nearest edge.
+        </li>
+      </ul>
+      <button class="action-btn primary" data-close="modalGuide">Got It</button>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div class="modal-backdrop" id="modalSettings" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span class="modal-title">&#9881;&#65039; Settings</span>
+        <button class="modal-close" data-close="modalSettings">&times;</button>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-info">
+          <span class="setting-name">Appearance</span>
+          <span class="setting-desc">Switch between Dark and Light</span>
+        </div>
+        <div class="seg-group">
+          <button class="seg-btn active" id="themeDarkBtn">Dark</button>
+          <button class="seg-btn" id="themeLightBtn">Light</button>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-info">
+          <span class="setting-name">Haptic Vibration</span>
+          <span class="setting-desc">Subtle pulse on valid tile moves</span>
+        </div>
+        <button class="seg-btn active" id="hapticsToggle">On</button>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-info">
+          <span class="setting-name">Notch Safety Buffer</span>
+          <span class="setting-desc">Adds top clearance below camera</span>
+        </div>
+        <button class="seg-btn" id="deadzoneToggle">Off</button>
+      </div>
+
+      <button class="action-btn danger" id="btnResetBest">Reset High Score</button>
+      <button class="action-btn danger" id="btnFactoryReset">Factory Reset (Clear All Data)</button>
+    </div>
+  </div>
+
+  <!-- ABOUT MODAL -->
+  <div class="modal-backdrop" id="modalAbout" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span class="modal-title">&#128009; Morphs Creations</span>
+        <button class="modal-close" data-close="modalAbout">&times;</button>
+      </div>
+      <div class="about-bio">
+        Welcome to Morphs Creations! I am an independent developer dedicated to crafting lightweight, high-performance utilities and AI creation tools. The development of these independent tools is my primary focus and sole source of livelihood. If my creations bring value or creativity to your workflow, please consider dropping a tip. Thank you sincerely for your support.
+      </div>
+      <div class="tip-grid">
+        <a class="tip-btn tip-paypal" href="https://paypal.me/morph699" target="_blank" rel="noopener noreferrer">PayPal Tip</a>
+        <a class="tip-btn tip-kofi" href="https://ko-fi.com/morph699" target="_blank" rel="noopener noreferrer">Ko-fi Tip</a>
+      </div>
+      <a class="action-btn" href="https://payhip.com/morphscreations" target="_blank" rel="noopener noreferrer">Visit Morphs Creations Store</a>
+      <div class="contact-box">
+        Contact: <a class="contact-link" id="aboutContactLink" href="#">Loading...</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONFIRMATION MODAL -->
+  <div class="modal-backdrop" id="appConfirmModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span class="modal-title" id="confirmTitle">Confirm Action</span>
+        <button class="modal-close" id="confirmCloseBtn">&times;</button>
+      </div>
+      <p id="confirmMessage" style="color: var(--txt-muted); font-size: 14px;"></p>
+      <div class="modal-btn-row">
+        <button class="action-btn" id="confirmCancelBtn">Cancel</button>
+        <button class="action-btn primary" id="confirmOkBtn">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME STATUS DIALOG -->
+  <div class="modal-backdrop" id="morphsDialog" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span class="modal-title" id="dialogTitle">Game Over</span>
+        <button class="modal-close" data-close="morphsDialog">&times;</button>
+      </div>
+      <p id="dialogMessage" style="font-size: 14px; line-height: 1.5;"></p>
+      <div class="modal-btn-row">
+        <button class="action-btn" id="dialogSecondaryBtn">Close</button>
+        <button class="action-btn primary" id="dialogPrimaryBtn">New Game</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="morphsToastPill" role="status" aria-live="polite"></div>
+
+  <script>
+    // Runtime state and constants
+    var STORAGE_KEY = 'morphs2048_state_v1';
+    var FLICK_THRESHOLD = 20;
+
+    var board = [
+      [0, 0, 0, 0],
+      [0, 0, 0, 0],
+      [0, 0, 0, 0],
+      [0, 0, 0, 0]
+    ];
+    var score = 0;
+    var bestScore = 0;
+    var hasWon2048 = false;
+    var isGameOver = false;
+    var isRightHand = true;
+    var currentTheme = 'dark';
+    var hapticsEnabled = true;
+    var deadzoneActive = false;
+
+    var activeModalId = null;
+    var confirmCallback = null;
+    var toastTimer = null;
+    var startX = 0;
+    var startY = 0;
+    var isTracking = false;
+
+    // Dynamic email resolution via ASCII byte array
+    function resolveContactChannel() {
+      var bytes = [109,111,114,112,104,115,99,114,101,97,116,105,111,110,115,64,103,109,97,105,108,46,99,111,109];
+      var addr = bytes.map(function(c) { return String.fromCharCode(c); }).join('');
+      var link = document.getElementById('aboutContactLink');
+      if (link) {
+        link.textContent = addr;
+        link.href = 'mailto:' + addr;
+      }
+    }
+
+    function showToast(msg) {
+      var pill = document.getElementById('morphsToastPill');
+      if (!pill) return;
+      pill.textContent = msg;
+      pill.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function() {
+        pill.classList.remove('show');
+      }, 2200);
+    }
+
+    function saveState() {
+      try {
+        var payload = {
+          board: board,
+          score: score,
+          bestScore: bestScore,
+          hasWon2048: hasWon2048,
+          isRightHand: isRightHand,
+          currentTheme: currentTheme,
+          hapticsEnabled: hapticsEnabled,
+          deadzoneActive: deadzoneActive
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch (e) {
+        // Storage unavailable in restricted WebView
+      }
+    }
+
+    function loadState() {
+      try {
+        var raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return false;
+        var data = JSON.parse(raw);
+        if (typeof data.bestScore === 'number') bestScore = data.bestScore;
+        if (typeof data.score === 'number') score = data.score;
+        if (typeof data.hasWon2048 === 'boolean') hasWon2048 = data.hasWon2048;
+        if (typeof data.isRightHand === 'boolean') isRightHand = data.isRightHand;
+        if (data.currentTheme === 'light' || data.currentTheme === 'dark') currentTheme = data.currentTheme;
+        if (typeof data.hapticsEnabled === 'boolean') hapticsEnabled = data.hapticsEnabled;
+        if (typeof data.deadzoneActive === 'boolean') deadzoneActive = data.deadzoneActive;
+        if (Array.isArray(data.board) && data.board.length === 4) {
+          board = data.board;
+          return true;
+        }
+      } catch (e) {
+        // Fallback to fresh state
+      }
+      return false;
+    }
+
+    function applyPreferencesUI() {
+      if (currentTheme === 'light') {
+        document.body.classList.add('theme-slate');
+      } else {
+        document.body.classList.remove('theme-slate');
+      }
+
+      document.getElementById('themeDarkBtn').classList.toggle('active', currentTheme === 'dark');
+      document.getElementById('themeLightBtn').classList.toggle('active', currentTheme === 'light');
+
+      var hapBtn = document.getElementById('hapticsToggle');
+      hapBtn.textContent = hapticsEnabled ? 'On' : 'Off';
+      hapBtn.classList.toggle('active', hapticsEnabled);
+
+      var dzBtn = document.getElementById('deadzoneToggle');
+      dzBtn.textContent = deadzoneActive ? 'On' : 'Off';
+      dzBtn.classList.toggle('active', deadzoneActive);
+      document.body.classList.toggle('deadzone-active', deadzoneActive);
+
+      var thumbZone = document.getElementById('thumbZone');
+      var handBtn = document.getElementById('handToggle');
+      thumbZone.className = 'thumb-zone-container ' + (isRightHand ? 'right-hand' : 'left-hand');
+      handBtn.innerHTML = isRightHand ? '&#9995; Hand: Right' : '&#129306; Hand: Left';
+    }
+
+    // Modal and Android hardware back-button guard
+    function openModal(id) {
+      var prev = activeModalId;
+      if (prev && prev !== id) {
+        document.getElementById(prev).classList.remove('open');
+      }
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.classList.add('open');
+      activeModalId = id;
+      try {
+        if (prev && prev !== id) {
+          history.replaceState({ modal: id }, '');
+        } else if (!prev) {
+          history.pushState({ modal: id }, '');
+        }
+      } catch (e) {
+        // Ignore history restrictions on file://
+      }
+    }
+
+    function closeAllModals(fromPopState) {
+      var modals = document.querySelectorAll('.modal-backdrop.open');
+      modals.forEach(function(m) {
+        m.classList.remove('open');
+      });
+      if (activeModalId && !fromPopState) {
+        try {
+          if (history.state && history.state.modal) {
+            history.back();
+          }
+        } catch (e) {
+          // Ignore history error
+        }
+      }
+      activeModalId = null;
+    }
+
+    window.addEventListener('popstate', function() {
+      if (activeModalId) {
+        closeAllModals(true);
+      }
+    });
+
+    function askConfirm(title, message, onConfirm) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      confirmCallback = onConfirm;
+      openModal('appConfirmModal');
+    }
+
+    // Pure in-memory hot reset (zero page reload)
+    function executeInMemoryHotReset() {
+      try {
+        localStorage.clear();
+        sessionStorage.clear();
+      } catch (e) {
+        // Ignore storage restrictions
+      }
+      if (window.indexedDB && indexedDB.databases) {
+        indexedDB.databases().then(function(dbs) {
+          dbs.forEach(function(db) {
+            if (db.name) indexedDB.deleteDatabase(db.name);
+          });
+        }).catch(function() {});
+      }
+      if (window.caches && caches.keys) {
+        caches.keys().then(function(keys) {
+          keys.forEach(function(k) { caches.delete(k); });
+        }).catch(function() {});
+      }
+
+      bestScore = 0;
+      score = 0;
+      hasWon2048 = false;
+      isGameOver = false;
+      isRightHand = true;
+      currentTheme = 'dark';
+      hapticsEnabled = true;
+      deadzoneActive = false;
+
+      closeAllModals(false);
+      applyPreferencesUI();
+      initGame(true);
+      showToast('Factory reset complete');
+    }
+
+    // 2048 Core Engine
+    function initGame(skipConfirm) {
+      board = [
+        [0, 0, 0, 0],
+        [0, 0, 0, 0],
+        [0, 0, 0, 0],
+        [0, 0, 0, 0]
+      ];
+      score = 0;
+      hasWon2048 = false;
+      isGameOver = false;
+      spawnTile();
+      spawnTile();
+      render();
+      saveState();
+      if (!skipConfirm) {
+        showToast('New game started');
+      }
+    }
+
+    function spawnTile() {
+      var empty = [];
+      for (var r = 0; r < 4; r++) {
+        for (var c = 0; c < 4; c++) {
+          if (board[r][c] === 0) empty.push({ r: r, c: c });
+        }
+      }
+      if (empty.length > 0) {
+        var cell = empty[Math.floor(Math.random() * empty.length)];
+        board[cell.r][cell.c] = Math.random() < 0.9 ? 2 : 4;
+      }
+    }
+
+    function render() {
+      var grid = document.getElementById('grid');
+      grid.innerHTML = '';
+      for (var r = 0; r < 4; r++) {
+        for (var c = 0; c < 4; c++) {
+          var val = board[r][c];
+          var tile = document.createElement('div');
+          var cls = 'tile';
+          if (val > 0) {
+            cls += val <= 2048 ? ' t-' + val : ' t-super';
+          }
+          tile.className = cls;
+          tile.textContent = val > 0 ? String(val) : '';
+          grid.appendChild(tile);
+        }
+      }
+      document.getElementById('scoreValue').textContent = score;
+      document.getElementById('bestValue').textContent = bestScore;
+      document.getElementById('headerBestValue').textContent = bestScore;
+    }
+
+    function slideRow(row) {
+      var filtered = row.filter(function(val) { return val !== 0; });
+      for (var i = 0; i < filtered.length - 1; i++) {
+        if (filtered[i] === filtered[i + 1]) {
+          filtered[i] *= 2;
+          score += filtered[i];
+          if (score > bestScore) {
+            bestScore = score;
+          }
+          if (filtered[i] === 2048 && !hasWon2048) {
+            hasWon2048 = true;
+            setTimeout(showWinDialog, 180);
+          }
+          filtered.splice(i + 1, 1);
+        }
+      }
+      while (filtered.length < 4) filtered.push(0);
+      return filtered;
+    }
+
+    function rotateBoard(matrix) {
+      return matrix[0].map(function(_, idx) {
+        return matrix.map(function(row) { return row[idx]; }).reverse();
+      });
+    }
+
+    function canMove() {
+      for (var r = 0; r < 4; r++) {
+        for (var c = 0; c < 4; c++) {
+          if (board[r][c] === 0) return true;
+          if (c < 3 && board[r][c] === board[r][c + 1]) return true;
+          if (r < 3 && board[r][c] === board[r + 1][c]) return true;
+        }
+      }
+      return false;
+    }
+
+    function showWinDialog() {
+      document.getElementById('dialogTitle').textContent = '2048 Reached!';
+      document.getElementById('dialogMessage').textContent = 'Awesome work! You merged a 2048 tile with a score of ' + score + '. Keep going for a higher record or start fresh?';
+      document.getElementById('dialogSecondaryBtn').textContent = 'Keep Going';
+      document.getElementById('dialogSecondaryBtn').onclick = function() { closeAllModals(false); };
+      document.getElementById('dialogPrimaryBtn').textContent = 'New Game';
+      document.getElementById('dialogPrimaryBtn').onclick = function() {
+        closeAllModals(false);
+        initGame(false);
+      };
+      openModal('morphsDialog');
+    }
+
+    function showGameOverDialog() {
+      isGameOver = true;
+      document.getElementById('dialogTitle').textContent = 'Game Over';
+      document.getElementById('dialogMessage').textContent = 'No valid moves remaining. Final Score: ' + score + ' | Best: ' + bestScore;
+      document.getElementById('dialogSecondaryBtn').textContent = 'Inspect Board';
+      document.getElementById('dialogSecondaryBtn').onclick = function() { closeAllModals(false); };
+      document.getElementById('dialogPrimaryBtn').textContent = 'Play Again';
+      document.getElementById('dialogPrimaryBtn').onclick = function() {
+        closeAllModals(false);
+        initGame(false);
+      };
+      openModal('morphsDialog');
+    }
+
+    function move(direction) {
+      if (activeModalId || isGameOver) return;
+      var before = JSON.stringify(board);
+      var rotations = { left: 0, down: 1, right: 2, up: 3 }[direction];
+      if (typeof rotations !== 'number') return;
+
+      for (var i = 0; i < rotations; i++) board = rotateBoard(board);
+      for (var r = 0; r < 4; r++) board[r] = slideRow(board[r]);
+      for (var j = 0; j < (4 - rotations) % 4; j++) board = rotateBoard(board);
+
+      if (JSON.stringify(board) !== before) {
+        spawnTile();
+        render();
+        if (hapticsEnabled && navigator.vibrate) {
+          navigator.vibrate(10);
+        }
+        if (!canMove()) {
+          saveState();
+          setTimeout(showGameOverDialog, 180);
+        } else {
+          saveState();
+        }
+      }
+    }
+
+    // Touch, mouse, and keyboard input bindings
+    var touchPad = document.getElementById('touchPad');
+    var indicator = document.getElementById('indicator');
+
+    function startTracking(clientX, clientY) {
+      if (activeModalId) return;
+      startX = clientX;
+      startY = clientY;
+      isTracking = true;
+      var rect = touchPad.getBoundingClientRect();
+      indicator.style.display = 'block';
+      indicator.style.left = (clientX - rect.left) + 'px';
+      indicator.style.top = (clientY - rect.top) + 'px';
+    }
+
+    function finishTracking(clientX, clientY) {
+      if (!isTracking) return;
+      isTracking = false;
+      indicator.style.display = 'none';
+      var dx = clientX - startX;
+      var dy = clientY - startY;
+      if (Math.abs(dx) < FLICK_THRESHOLD && Math.abs(dy) < FLICK_THRESHOLD) return;
+      if (Math.abs(dx) > Math.abs(dy)) {
+        move(dx > 0 ? 'right' : 'left');
+      } else {
+        move(dy > 0 ? 'down' : 'up');
+      }
+    }
+
+    touchPad.addEventListener('touchstart', function(e) {
+      if (e.touches && e.touches[0]) {
+        startTracking(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: false });
+
+    window.addEventListener('touchmove', function(e) {
+      if (isTracking) e.preventDefault();
+    }, { passive: false });
+
+    window.addEventListener('touchend', function(e) {
+      if (isTracking && e.changedTouches && e.changedTouches[0]) {
+        finishTracking(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+      }
+    });
+
+    window.addEventListener('touchcancel', function() {
+      isTracking = false;
+      indicator.style.display = 'none';
+    });
+
+    touchPad.addEventListener('mousedown', function(e) {
+      startTracking(e.clientX, e.clientY);
+    });
+
+    window.addEventListener('mouseup', function(e) {
+      if (isTracking) finishTracking(e.clientX, e.clientY);
+    });
+
+    window.addEventListener('keydown', function(e) {
+      var map = {
+        ArrowUp: 'up',
+        ArrowDown: 'down',
+        ArrowLeft: 'left',
+        ArrowRight: 'right'
+      };
+      if (map[e.key]) {
+        e.preventDefault();
+        move(map[e.key]);
+      } else if (e.key === 'Escape' && activeModalId) {
+        closeAllModals(false);
+      }
+    });
+
+    // UI button wiring
+    document.getElementById('btnGuide').addEventListener('click', function() { openModal('modalGuide'); });
+    document.getElementById('btnSettings').addEventListener('click', function() { openModal('modalSettings'); });
+    document.getElementById('btnAbout').addEventListener('click', function() { openModal('modalAbout'); });
+
+    document.querySelectorAll('[data-close]').forEach(function(btn) {
+      btn.addEventListener('click', function() { closeAllModals(false); });
+    });
+
+    document.querySelectorAll('.modal-backdrop').forEach(function(backdrop) {
+      backdrop.addEventListener('click', function(e) {
+        if (e.target === backdrop) closeAllModals(false);
+      });
+    });
+
+    document.getElementById('handToggle').addEventListener('click', function() {
+      isRightHand = !isRightHand;
+      applyPreferencesUI();
+      saveState();
+      showToast(isRightHand ? 'Right-hand layout active' : 'Left-hand layout active');
+    });
+
+    document.getElementById('newGameBtn').addEventListener('click', function() {
+      if (score > 0 && !isGameOver) {
+        askConfirm('Restart Game?', 'Start a fresh board? Your current score of ' + score + ' will be cleared (your Best score stays saved).', function() {
+          initGame(false);
+        });
+      } else {
+        initGame(false);
+      }
+    });
+
+    document.getElementById('themeDarkBtn').addEventListener('click', function() {
+      currentTheme = 'dark';
+      applyPreferencesUI();
+      saveState();
+      showToast('Dark theme active');
+    });
+
+    document.getElementById('themeLightBtn').addEventListener('click', function() {
+      currentTheme = 'light';
+      applyPreferencesUI();
+      saveState();
+      showToast('Light theme active');
+    });
+
+    document.getElementById('hapticsToggle').addEventListener('click', function() {
+      hapticsEnabled = !hapticsEnabled;
+      applyPreferencesUI();
+      saveState();
+      showToast(hapticsEnabled ? 'Haptics enabled' : 'Haptics muted');
+    });
+
+    document.getElementById('deadzoneToggle').addEventListener('click', function() {
+      deadzoneActive = !deadzoneActive;
+      applyPreferencesUI();
+      saveState();
+      showToast(deadzoneActive ? 'Notch buffer enabled' : 'Notch buffer disabled');
+    });
+
+    document.getElementById('btnResetBest').addEventListener('click', function() {
+      askConfirm('Reset High Score?', 'Clear your saved Best score of ' + bestScore + '?', function() {
+        bestScore = score;
+        render();
+        saveState();
+        showToast('High score reset');
+      });
+    });
+
+    document.getElementById('btnFactoryReset').addEventListener('click', function() {
+      askConfirm('Factory Reset?', 'Wipe all saved scores, board progress, and preferences?', function() {
+        executeInMemoryHotReset();
+      });
+    });
+
+    document.getElementById('confirmCancelBtn').addEventListener('click', function() {
+      confirmCallback = null;
+      closeAllModals(false);
+    });
+
+    document.getElementById('confirmCloseBtn').addEventListener('click', function() {
+      confirmCallback = null;
+      closeAllModals(false);
+    });
+
+    document.getElementById('confirmOkBtn').addEventListener('click', function() {
+      var cb = confirmCallback;
+      confirmCallback = null;
+      closeAllModals(false);
+      if (typeof cb === 'function') cb();
+    });
+
+    // Boot sequence
+    resolveContactChannel();
+    var restored = loadState();
+    applyPreferencesUI();
+    if (restored) {
+      if (!canMove()) isGameOver = true;
+      render();
+    } else {
+      initGame(true);
+    }
+  </script>
+</body>
+</html>
+<!-- [END OF BLOCK 1 OF 1] -->
