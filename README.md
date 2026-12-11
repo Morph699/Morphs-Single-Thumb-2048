@@ -1,4 +1,4 @@
-<img width="1080" height="2060" alt="image" src="https://github.com/user-attachments/assets/9ad3c70b-be79-45bc-b553-03cc795e5541" />
+<img width="730" height="994" alt="image" src="https://github.com/user-attachments/assets/03f54fc5-778d-440c-82e8-217e1650a0dd" />
 
 ### **Morphs 2048 — Single-Thumb Puzzle**
 **Classic 2048 strategy, rebuilt from the ground up for effortless one-handed play.**
